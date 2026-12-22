@@ -2,9 +2,10 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { spawn, execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { once } from 'node:events'
-import { writeFile } from 'node:fs/promises'
+import { stat, writeFile } from 'node:fs/promises'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { dimensions, simulate, timing, splitHeight, slots } from './public/engine.js'
+import { simulate, timing, slots } from './public/engine.js'
+import { exportSettings } from './public/export-settings.js'
 import { draw } from './public/render.js'
 import { tone, sampleRate } from './public/audio.js'
 const { p, file, time, source } = workerData
@@ -13,16 +14,14 @@ let ff
 async function run() {
   const sim = simulate(p)
   if (!sim.finished) throw Error('Измените настройки физики. Симуляция не закончилась за 15 минут.')
-  const [w, h] = dimensions(p),
-    { total, steps } = timing(p, sim)
-  const top = splitHeight(p, h),
-    bottom = h - top
+  const { total, steps } = timing(p, sim)
+  const { width: w, height: h, top, frames, alpha } = exportSettings(p, total)
+  const bottom = h - top
   const canvas = createCanvas(w, bottom),
     c = canvas.getContext('2d'),
     images = {}
   for (const k of ['image', ...slots.map((k) => 'avatar' + k)])
     if (p[k]) images[k] = await loadImage(Buffer.from(p[k].split(',')[1], 'base64'))
-  const alpha = !source && p.transparent && ['png', 'mov', 'webm'].includes(p.format)
   if (!source && p.format === 'png') {
     draw(c, p, sim, Math.min(total, time), images, alpha)
     await writeFile(file, await canvas.encode('png'))
@@ -30,8 +29,7 @@ async function run() {
   }
   const still = p.format === 'png',
     gif = p.format === 'gif'
-  const fps = p.fps,
-    frames = still ? 1 : Math.max(2, Math.round(total * fps))
+  const fps = p.fps
   const length = frames / fps,
     filters = [],
     tracks = []
@@ -221,7 +219,7 @@ async function run() {
 }
 try {
   await run()
-  parentPort.postMessage({ done: true })
+  parentPort.postMessage({ done: true, bytes: (await stat(file)).size })
 } catch (e) {
   ff?.kill()
   parentPort.postMessage({ error: e.message })

@@ -14,6 +14,7 @@ import {
 } from './engine.js'
 import { draw, rings, clock, battle } from './render.js'
 import { tone, sampleRate } from './audio.js'
+import { estimateBytes, exportSettings, fileSize } from './export-settings.js'
 const $ = (s) => document.querySelector(s),
   all = (s) => document.querySelectorAll(s)
 function icon(key) {
@@ -520,10 +521,10 @@ function select(k, labels = options[k], label = k) {
     k +
     '">' +
     options[k]
-      .map(
-        (v, i) =>
-          '<option value="' + v + '" ' + (v === p[k] ? 'selected' : '') + '>' + labels[i] + '</option>',
-      )
+      .map((v, i) => {
+        if (labels[i] == null) return ''
+        return '<option value="' + v + '" ' + (v === p[k] ? 'selected' : '') + '>' + labels[i] + '</option>'
+      })
       .join('') +
     '</select>' +
     icon('ChevronDown') +
@@ -726,7 +727,14 @@ function scene() {
         row('Со второй строки', color('accent')) +
         range('textSize', 'Размер текста', 'px') +
         row('Таймер', toggle('timer')) +
-        row('Режим', select('timerStyle', ['Обратный', 'Секундомер', duel ? 'Осталось' : 'Кольца'])) +
+        row(
+          'Режим',
+          select(
+            'timerStyle',
+            ['Обратный', 'Секундомер', duel ? 'Осталось' : 'Кольца', duel ? null : 'Столкновения'],
+            'Режим таймера',
+          ),
+        ) +
         range('timerSize', 'Размер таймера', 'px'),
     ) +
     group(
@@ -1118,10 +1126,13 @@ function exportDialog() {
   pause()
   const gif = p.format === 'gif',
     still = p.format === 'png'
+  const { width, height, frames } = exportSettings(p, tm.total)
   const info =
-    dimensions(p).join(' × ') +
+    width +
+    ' × ' +
+    height +
     ' px · ' +
-    (still ? 'Кадр ' + clock(t) : num(tm.total) + ' с · ' + Math.round(tm.total * p.fps) + ' кадров')
+    (still ? 'Кадр ' + clock(t) : num(tm.total) + ' с · ' + frames.toLocaleString('ru-RU') + ' кадров')
   showDialog(
     'Экспорт',
     row(
@@ -1151,10 +1162,12 @@ function exportDialog() {
       (!clip && ['mov', 'png', 'webm'].includes(p.format)
         ? row('Прозрачный фон', toggle('transparent'))
         : '') +
-      '<p>' +
+      '<div class="export-summary"><div>Примерный размер <strong id="estimate">≈ ' +
+      fileSize(estimateBytes(p, tm)) +
+      '</strong></div>' +
       (clip ? 'Видео ' + p.split + '% + анимация ' + (100 - p.split) + '%<br>' : '') +
       info +
-      '</p><div class="hint">' +
+      '</div><div class="hint">' +
       (gif
         ? 'GIF без звука, до 720p и 30 fps.'
         : still
@@ -1195,7 +1208,8 @@ async function renderFile() {
     })
     if (!res.ok) throw Error(await res.text())
     let partial = '',
-      url
+      url,
+      bytes
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
     for (;;) {
       const { done, value } = await reader.read()
@@ -1205,7 +1219,10 @@ async function renderFile() {
       for (const line of lines) {
         const msg = JSON.parse(line)
         if (msg.error) throw Error(msg.error)
-        if (msg.url) url = msg.url
+        if (msg.url) {
+          url = msg.url
+          bytes = msg.bytes
+        }
         if (msg.progress !== undefined) {
           $('#percent').textContent = msg.progress + ' %'
           $('progress').value = msg.progress
@@ -1214,7 +1231,7 @@ async function renderFile() {
     }
     if (!url) throw Error('Рендер прерван')
     showDialog(
-      'Файл готов',
+      'Файл готов · ' + fileSize(bytes),
       '<p>Загрузка началась. Если браузер её заблокировал, нажмите «Скачать».</p><div class="actions"><button data-close>Закрыть</button><button class="orange" id="again">Скачать</button></div>',
     )
     $('#again').onclick = () => download(url, p.format)

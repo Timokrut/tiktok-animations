@@ -19,7 +19,7 @@ const assets = {
     ]),
   ),
 }
-for (const file of ['app.js', 'style.css', 'engine.js', 'render.js', 'audio.js'])
+for (const file of ['app.js', 'style.css', 'engine.js', 'render.js', 'audio.js', 'export-settings.js'])
   assets['/' + file] = 'public/' + file
 const mime = {
   '.js': 'text/javascript',
@@ -145,7 +145,7 @@ const server = createServer(async (req, res) => {
       if (msg.done) {
         job.ready = true
         setTimeout(remove, 30 * 60 * 1000).unref()
-        send({ url: '/file/' + id })
+        send({ url: '/file/' + id, bytes: msg.bytes })
       } else send(msg)
       if (msg.done || msg.error) res.end()
     })

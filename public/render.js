@@ -12,6 +12,7 @@ import {
   eventIndex,
 } from './engine.js'
 const pi = Math.PI
+const plurals = new Intl.PluralRules('ru')
 function mix(a, b, t) {
   return (
     '#' +
@@ -268,7 +269,7 @@ export function draw(c, p, sim, t, images = {}, alpha = false) {
     max = wide ? W / 2 - box - 36 : 934
   let raw = duel ? p.fightTitle : p.title
   const sec = +duration.toFixed(2)
-  const plural = new Intl.PluralRules('ru').select(sec)
+  const plural = plurals.select(sec)
   raw = raw.replaceAll(
     '{time} секунд?',
     '{time} ' +
@@ -305,12 +306,14 @@ export function draw(c, p, sim, t, images = {}, alpha = false) {
   if (p.timer) {
     const y = wide ? H * 0.5 : Math.min(H - 52, cy + box + (H - cy - box) * 0.4)
     const x = wide ? W - tx : W / 2
-    const text =
-      p.timerStyle === 'count'
-        ? duel
-          ? f.filter((v, i) => i % 4 === 3 && v).length + ' / ' + p.fighters
-          : f[3] + ' / ' + p.count
-        : clock(p.timerStyle === 'up' ? Math.min(duration, t) : duration - t)
+    let text
+    if (!duel && p.timerStyle === 'collisions') {
+      text = String(eventIndex(sim.bounces, step))
+    } else if (p.timerStyle === 'count') {
+      text = duel ? f.filter((v, i) => i % 4 === 3 && v).length + ' / ' + p.fighters : f[3] + ' / ' + p.count
+    } else {
+      text = clock(p.timerStyle === 'up' ? Math.min(duration, t) : duration - t)
+    }
     label(
       c,
       text,

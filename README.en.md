@@ -46,6 +46,8 @@ Click the folder icon and select either JSON file from [examples](examples/). Pr
 
 **Ring Escape** lets you adjust gaps, line styles, spacing and rotation. Rings can turn together or alternate direction. Enable reversal to flip all remaining rings after every successful pass. Dashes are decorative. The ball passes through the main openings.
 
+To show total bounces instead of time in Ring Escape, enable **Сцена → Таймер** and select **Режим → Столкновения**. Each impact adds one. Passing through a gap leaves the count unchanged.
+
 **Fight Circles** starts with 2–8 balls. Each wall bounce anchors a new thread. Touching another ball’s thread cuts it. A ball drops out when it loses its last thread. The last ball wins. Customize the starting fan, thread weight, speed, colors and avatars.
 
 ## Split-screen video
@@ -73,7 +75,9 @@ The engine simulates motion at 240 steps per second. A fixed duration retimes th
 | GIF | Silent loop | Up to 720p at 30 fps |
 | PNG | Current frame | Still image with optional transparency |
 
-WebM, MOV and PNG support transparency for standalone animations. Video frame rates are 24, 25, 30, 50 and 60 fps.
+WebM, MOV and PNG support transparency for standalone animations. MP4, WebM and MOV support 24, 25, 30, 50, 60 and **120 fps**. Each animation frame is rendered separately. Lower-rate source footage repeats frames to match the output rate.
+
+The export dialog updates the estimated file size as settings change. Scene detail, motion and the recording affect compression. The completion dialog shows the actual size.
 
 ### Saving and playback
 

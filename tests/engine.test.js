@@ -59,6 +59,31 @@ test('All active rings reverse continuously after each pass when enabled', () =>
   const p = { ...defaults, direction: 'alternate', offset: 0 }
   assert.ok(angle(p, 1, 1) < angle(p, 0, 1))
 })
+test('Collision timer follows ring bounces through passes, seeks and the final hold', () => {
+  const p = clean({ timerStyle: 'collisions', showTitle: false, duration: 12, hold: 2 })
+  const sim = simulate(p)
+  const { steps, total } = timing(p, sim)
+  const ctx = createCanvas(180, 320).getContext('2d')
+  let text
+  ctx.fillText = (value) => {
+    text = value
+  }
+  function at(t) {
+    text = null
+    draw(ctx, p, sim, t)
+    return text
+  }
+  const hits = sim.events.filter((e) => e.type === 'bounce')
+  const pass = sim.events.find((e) => e.type === 'pass')
+  assert.equal(at(0), '0')
+  assert.equal(at((hits[0].step + 0.5) / steps), '1')
+  assert.equal(at((hits[1].step + 0.5) / steps), '2')
+  assert.equal(at((pass.step - 0.5) / steps), at((pass.step + 0.5) / steps))
+  assert.equal(at(total), String(hits.length))
+  assert.equal(at((hits[0].step - 0.5) / steps), '0')
+  p.timer = false
+  assert.equal(at(total), null)
+})
 test('Threads are finite segments and the cutting disk has a radius', () => {
   const owner = { x: 0, y: 0 },
     pin = { x: 10, y: 0 }

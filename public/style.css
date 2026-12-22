@@ -769,6 +769,29 @@ dialog p {
 dialog .row {
   margin: 15px 0;
 }
+.export-summary {
+  margin-top: 20px;
+  padding: 12px 14px;
+  background: var(--field);
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.export-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+  color: var(--text);
+  font-size: 13px;
+}
+#estimate {
+  font-size: 16px;
+  color: var(--orange);
+  white-space: nowrap;
+}
 .actions {
   gap: 10px;
   margin-top: 24px;

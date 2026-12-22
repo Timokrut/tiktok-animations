@@ -739,6 +739,9 @@ input[type='color']::-webkit-color-swatch {
   height: 24px;
   border-radius: 6px;
 }
+#randomGradient {
+  margin-top: 12px;
+}
 textarea,
 .txt {
   margin-top: 6px;

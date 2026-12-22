@@ -581,6 +581,28 @@ function gradient() {
     ? 'linear-gradient(90deg,#ff4767,#ff0,#4f8,#3ef,#f4f)'
     : 'linear-gradient(90deg,' + p.from + ',' + p.mid + ',' + p.to + ')'
 }
+function randomizeGradient() {
+  // Space the three stops along one arc of the color wheel.
+  const hue = Math.random() * 360
+  const spread = (35 + Math.random() * 60) * (Math.random() < 0.5 ? -1 : 1)
+  const color = (angle, lightness) => {
+    ctx.fillStyle = `hsl(${angle}, 95%, ${lightness}%)`
+    return ctx.fillStyle
+  }
+  record()
+  ctx.save()
+  p.from = color(hue - spread, 74)
+  p.mid = color(hue, 60)
+  p.to = color(hue + spread, 54)
+  ctx.restore()
+  p.colorMode = 'gradient'
+  p.preset = -1
+  library()
+  props()
+  paint()
+  changed()
+  $('#randomGradient').focus({ preventScroll: true })
+}
 function ringProps() {
   return (
     group(
@@ -611,7 +633,10 @@ function ringProps() {
         (['gradient', 'rainbow'].includes(p.colorMode)
           ? '<div id="gradient" style="background:' + gradient() + '"></div>'
           : '') +
-        '</div>',
+        '</div>' +
+        '<button class="outline full" id="randomGradient">' +
+        icon('Shuffle') +
+        'Случайный градиент</button>',
     ) +
     '<p class="hint">Для плотных колец толщина и проём автоматически подстраиваются под шарик и расстояние между линиями.</p>'
   )
@@ -922,6 +947,7 @@ document.addEventListener('click', (e) => {
     refresh(true)
   }
   if (b.id === 'reroll') edit('seed', Math.floor(Math.random() * 999999) + 1)
+  if (b.id === 'randomGradient') randomizeGradient()
   if (b.id === 'fitMedia') $('#durationFile').click()
   if (d.close !== undefined) modal.close()
 })

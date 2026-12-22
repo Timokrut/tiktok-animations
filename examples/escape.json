@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "name": "Закат · реверс",
+  "p": {
+    "mode": "escape",
+    "seed": 16,
+    "duration": 8,
+    "count": 16,
+    "reverse": true,
+    "offset": 4,
+    "spin": 75,
+    "speed": 615,
+    "width": 10,
+    "radius": 17,
+    "preset": -1
+  },
+  "video": null
+}

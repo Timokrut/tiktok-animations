@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": "Fight Circles · шесть шариков",
+  "p": {
+    "mode": "fight",
+    "seed": 140,
+    "duration": 7,
+    "hold": 1,
+    "fighters": 6,
+    "initialThreads": 14,
+    "threadWidth": 4,
+    "fighterSize": 28,
+    "timerStyle": "count"
+  },
+  "video": null
+}
